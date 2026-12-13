@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#FFFFE0">
+<title>«Юный корреспондент» — программа внеурочной деятельности, 4 класс</title>
+<style>
+  :root{
+    --bg:#FFFFE0; --fg:#111111;
+    --card:#ffffff; --card-fg:#2c2c2c; --soft:#3a3a3a;
+    --muted:#6b6b5a; --border:#111111; --line:#e0e0b8;
+    --track:#efefc8; --shadow:4px 4px 0 rgba(17,17,17,.12);
+    --lime:#b8d000; --lime-bright:#cdf43c; --check:#3a6b00;
+    --wrong-bg:#ffe3e0; --wrong-border:#e6756a;
+    --snow-color:#ffffff;
+  }
+  body.dark{
+    --bg:#121212; --fg:#f2f2ea;
+    --card:#1e1e1e; --card-fg:#e0e0d6; --soft:#c8c8bc;
+    --muted:#a0a090; --border:#4a4a44; --line:#3a3a34;
+    --track:#2e2e28; --shadow:4px 4px 0 rgba(0,0,0,.45);
+    --lime:#cdf43c; --lime-bright:#cdf43c; --check:#cdf43c;
+    --wrong-bg:rgba(230,117,106,.22); --wrong-border:#e6756a;
+    --snow-color:#cfe8ff;
+  }
+  /* ===== НОВОГОДНИЙ РЕЖИМ: светлая палитра (акценты зелёные) ===== */
+  body.new-year{
+    --bg:#f2f8ff; --fg:#14231a;
+    --card:#ffffff; --card-fg:#2c3a30; --soft:#3f5347;
+    --muted:#5f7a68; --border:#1d4d2b; --line:#cfe3d6;
+    --track:#dcecf3; --shadow:4px 4px 0 rgba(29,77,43,.15);
+    --lime:#1d7a3f; --lime-bright:#ffd54f; --check:#1d7a3f;
+    --snow-color:#9ec9ef;
+  }
+  /* ===== НОВОГОДНИЙ РЕЖИМ: тёмная палитра ===== */
+  body.dark.new-year{
+    --bg:#0d1a12; --fg:#f2f2ea;
+    --card:#14231a; --card-fg:#dbe7dd; --soft:#bccfc2;
+    --muted:#93ab9d; --border:#2f5c40; --line:#26402f;
+    --track:#1c2f23; --shadow:4px 4px 0 rgba(0,0,0,.45);
+    --lime:#ffd54f; --lime-bright:#ffd54f; --check:#ffd54f;
+    --snow-color:#cfe8ff;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:Arial,Helvetica,sans-serif; background:var(--bg); color:var(--fg); line-height:1.55;
+    transition:background .25s, color .25s;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 20px;}
+  .view{display:none;}
+  .view.show{display:block;}
+  .table-scroll{width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch;}
+
+  header{position:sticky; top:0; z-index:100; background:var(--bg); border-bottom:2px solid var(--border);}
+  .header-in{display:flex; align-items:center; gap:12px; padding:12px 0; flex-wrap:wrap;}
+  .logo{background:var(--lime-bright); color:#111; font-weight:bold; font-size:13px; letter-spacing:1px;
+    text-transform:uppercase; border-radius:999px; padding:8px 16px; text-decoration:none; white-space:nowrap;
+    cursor:pointer; border:2px solid var(--border);}
+  .crumb{color:var(--muted); font-size:12.5px; text-transform:uppercase; letter-spacing:.8px;}
+  .mode-controls{display:flex; align-items:center; gap:8px;}
+  .theme-btn, .ny-btn{display:flex; align-items:center; gap:6px; border:2px solid var(--border); background:var(--card);
+    color:var(--fg); border-radius:999px; padding:7px 13px; cursor:pointer; font-size:16px; line-height:1;
+    transition:transform .12s; font-family:Arial,Helvetica,sans-serif;}
+  .theme-btn:hover, .ny-btn:hover{transform:translateY(-2px);}
+  .btn-label{font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:.5px; color:var(--muted);}
+  body.new-year .ny-btn{background:var(--lime-bright); color:#111;}
+  nav{margin-left:auto; display:flex; flex-wrap:wrap; gap:6px;}
+  nav a{color:var(--fg); text-decoration:none; font-size:12px; text-transform:uppercase; letter-spacing:.8px;
+    padding:7px 12px; border-radius:999px; cursor:pointer; border:1px solid transparent;}
+  nav a:hover{border-color:var(--border);}
+  nav a.active{background:var(--lime-bright); border-color:var(--border); font-weight:bold; color:#111;}
+
+  /* ===== ГИРЛЯНДА (только в новогоднем режиме) ===== */
+  .garland{display:none; position:relative; height:16px; overflow:hidden; z-index:99;}
+  body.new-year .garland{display:block;}
+  .garland .wire{position:absolute; top:2px; left:0; right:0; height:2px; background:var(--muted); opacity:.4;}
+  .garland .bulb{position:absolute; top:5px; width:9px; height:9px; border-radius:50%;
+    animation:blink 1.1s infinite alternate; box-shadow:0 0 6px 1px currentColor;}
+  @keyframes blink{from{opacity:.45; transform:scale(.75);} to{opacity:1; transform:scale(1.15);}}
+
+  /* ===== СНЕГ (только в новогоднем режиме) ===== */
+  .snow-layer{position:fixed; inset:0; pointer-events:none; z-index:2000; overflow:hidden; display:none;}
+  body.new-year .snow-layer{display:block;}
+  .flake{position:absolute; top:-30px; color:var(--snow-color); user-select:none;
+    animation:flakefall linear infinite;}
+  @keyframes flakefall{
+    to{ transform:translateY(112vh) rotate(340deg); }
+  }
+
+  /* ===== ПЛАШКА «ДО НОВОГО ГОДА» ===== */
+  .ny-banner{display:none; background:var(--card); border:2px solid var(--border); border-radius:14px;
+    padding:10px 20px; font-size:14px; font-weight:bold; letter-spacing:1px; text-transform:uppercase;
+    margin-top:16px; width:fit-content;}
+  body.new-year .ny-banner{display:inline-block;}
+  .ny-banner .ny-num{color:var(--lime);}
+
+  /* ===== ПОДСКАЗКА О ПЕРЕКЛЮЧЕНИИ ТЕМ ===== */
+  .mode-hint{display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:var(--card);
+    border:1.5px dashed var(--border); border-radius:14px; padding:10px 16px; margin-top:16px;
+    font-size:13px; color:var(--soft); max-width:640px;}
+  .mode-hint b{color:var(--fg);}
+  .mode-hint .h-ic{font-size:16px;}
+
+  .hero{padding:52px 0 30px; position:relative; overflow:hidden;}
+  .hero-star{position:absolute; color:var(--fg); font-size:34px; user-select:none;}
+  .date-pill{display:inline-block; background:var(--card); color:var(--fg); font-weight:bold; font-size:14px;
+    letter-spacing:2px; text-transform:uppercase; padding:12px 26px; border-radius:14px; border:3px solid var(--lime);}
+  h1.big{font-size:clamp(38px,8vw,82px); line-height:1.02; letter-spacing:1px; text-transform:uppercase; margin:18px 0 14px;}
+  h1.big .lime{color:var(--lime);}
+  h2.big{font-size:clamp(30px,6vw,60px); line-height:1.05; letter-spacing:1px; text-transform:uppercase; margin:16px 0 12px;}
+  h2.big .lime{color:var(--lime);}
+  .place{display:inline-block; background:var(--card); border:2px solid var(--border); border-radius:999px;
+    padding:10px 22px; font-size:14px; letter-spacing:1px;}
+  .hero-btn{display:flex; align-items:center; justify-content:space-between; text-decoration:none; background:var(--lime-bright);
+    color:#111; font-weight:bold; font-size:18px; text-transform:uppercase; letter-spacing:2px;
+    border-radius:999px; padding:16px 30px; margin-top:22px; transition:transform .12s; max-width:560px; cursor:pointer;
+    border:2px solid var(--border); font-family:Arial,Helvetica,sans-serif; width:100%;}
+  .hero-btn:hover{transform:translateY(-2px);}
+  .hero-facts{display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;}
+  .hero-facts span{border:1.5px dashed var(--border); color:var(--muted); font-size:12.5px; border-radius:999px;
+    padding:6px 14px; text-transform:uppercase; letter-spacing:.8px; background:var(--card);}
+
+  .marquee{background:var(--lime-bright); color:#111; overflow:hidden; white-space:nowrap; padding:12px 0;
+    font-weight:bold; font-size:16px; text-transform:uppercase; letter-spacing:2px;
+    border-top:2px solid var(--border); border-bottom:2px solid var(--border);}
+  .marquee-inner{display:inline-block; animation:scroll 28s linear infinite;}
+  .marquee.rev .marquee-inner{animation-direction:reverse;}
+  @keyframes scroll{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+
+  section{padding:52px 0; scroll-margin-top:70px;}
+  .sec-title{font-size:clamp(26px,5vw,48px); text-transform:uppercase; letter-spacing:1px; line-height:1.05; margin-bottom:8px;}
+  .sec-title .lime{color:var(--lime);}
+  .sec-title .ink{color:var(--fg);}
+  .sec-lead{color:var(--muted); font-size:15px; margin-bottom:26px; max-width:720px;}
+
+  .card{background:var(--card); color:var(--fg); border-radius:16px; padding:24px 26px; border:2px solid var(--border);
+    box-shadow:var(--shadow);}
+  .card h3{font-size:17px; margin-bottom:8px; text-transform:uppercase; letter-spacing:.5px;}
+  .card p, .card li{font-size:14.5px; color:var(--card-fg);}
+  .card ul{margin:0 0 0 20px;}
+  .card li{margin-bottom:5px;}
+  .grid{display:grid; gap:14px;}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
+
+  .notice{background:var(--lime-bright); color:#111; border-radius:16px; padding:22px 26px; border:2px solid var(--border);
+    box-shadow:var(--shadow);}
+  .notice h3{font-size:16px; text-transform:uppercase; margin-bottom:8px;}
+  .notice p{font-size:14.5px;}
+
+  .res-card{overflow:hidden; padding:0;}
+  .res-card table{width:100%; border-collapse:collapse; font-size:14px;}
+  .res-card th,.res-card td{padding:12px 16px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; color:var(--card-fg);}
+  .res-card th{background:var(--lime-bright); color:#111; text-transform:uppercase; font-size:12px; letter-spacing:.8px;}
+  .res-card td.k{white-space:nowrap; font-weight:bold; color:var(--fg);}
+
+  .content-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px;}
+  .c-card{background:var(--card); color:var(--fg); border-radius:16px; padding:22px 24px; cursor:pointer;
+    transition:transform .12s; position:relative; border:2px solid var(--border); box-shadow:var(--shadow);}
+  .c-card:hover{transform:translateY(-3px);}
+  .c-card.done-card{outline:3px solid var(--lime); outline-offset:-3px;}
+  .c-card .tag{display:inline-block; background:var(--lime-bright); color:#111; font-size:11px; font-weight:bold;
+    text-transform:uppercase; letter-spacing:1px; border-radius:999px; padding:5px 12px; margin-bottom:10px; border:1.5px solid var(--border);}
+  .c-card h4{font-size:16px; margin-bottom:8px; text-transform:uppercase;}
+  .c-card .ideas{font-size:13.5px; color:var(--soft); margin-bottom:10px;}
+  .c-card .tt{font-size:11px; font-weight:bold; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:5px;}
+  .c-card ul{margin:0 0 10px 18px;}
+  .c-card li{font-size:13.5px; color:var(--card-fg); margin-bottom:3px;}
+  .c-card li.done-li{color:var(--muted); text-decoration:line-through;}
+  .c-card li.done-li::before{content:"✓ "; color:var(--check); font-weight:bold;}
+  .c-card .foot{display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;}
+  .c-card .prog-mini{flex:1; min-width:80px;}
+  .mini-bar{background:var(--track); border:1.5px solid var(--border); border-radius:999px; height:10px; overflow:hidden;}
+  .mini-bar .fill{height:100%; background:var(--lime); transition:width .3s;}
+  .mini-label{font-size:11.5px; font-weight:bold; text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px; color:var(--soft);}
+  .done-badge{display:none; background:var(--lime-bright); color:#111; font-weight:bold; font-size:11px;
+    text-transform:uppercase; border-radius:999px; padding:4px 12px; margin-left:auto; border:1.5px solid var(--border);}
+  .done-card .done-badge{display:inline-block;}
+
+  .total-progress{background:var(--card); border:2px solid var(--border); border-radius:16px; padding:18px 24px; margin-bottom:18px;
+    box-shadow:var(--shadow);}
+  .total-progress .big-bar{background:var(--track); border:1.5px solid var(--border); border-radius:999px; height:16px; overflow:hidden; margin:10px 0 8px;}
+  .total-progress .big-fill{height:100%; width:0; background:var(--lime); transition:width .3s;}
+  .total-progress .tp-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .total-progress .tp-label{font-weight:bold; text-transform:uppercase; font-size:13px; letter-spacing:1px;}
+  .total-progress .tp-note{color:var(--muted); font-size:12.5px;}
+  .reset-link{color:var(--muted); font-size:12px; text-decoration:underline; cursor:pointer; text-transform:uppercase; letter-spacing:.5px;}
+  .reset-link:hover{color:var(--fg);}
+
+  .tgo{background:var(--lime-bright); color:#111; border:1.5px solid var(--border); font-weight:bold; font-size:11px;
+    text-transform:uppercase; letter-spacing:.8px; border-radius:999px; padding:7px 14px; cursor:pointer;
+    white-space:nowrap; font-family:Arial,Helvetica,sans-serif; transition:transform .1s;}
+  .tgo:hover{transform:translateY(-2px);}
+  .tgo.mini{padding:5px 10px; font-size:10.5px;}
+  .tgo.done-tgo{background:var(--card); color:var(--check); border-color:var(--check);}
+
+  .light{background:var(--card); border-top:2px solid var(--border); border-bottom:2px solid var(--border);}
+  .light .sec-lead{color:var(--muted);}
+  .plan-table{width:100%; border-collapse:collapse; font-size:14px; border:2px solid var(--border); min-width:560px;}
+  .plan-table th,.plan-table td{border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:middle; color:var(--fg);}
+  .plan-table th{background:var(--lime-bright); color:#111; text-transform:uppercase; font-size:12px; letter-spacing:.8px;}
+  .plan-table tr.section-row td{background:var(--lime-bright); color:#111; font-weight:bold; cursor:pointer;}
+  .plan-table tr.total-row td{background:var(--lime); color:#111; font-weight:bold;}
+  .plan-table .t-num{white-space:nowrap; color:var(--muted); font-size:13px;}
+  .plan-table .c{text-align:center;}
+  .plan-table .ok{color:var(--check); font-weight:bold; font-size:15px;}
+  .plan-table tr.topic-done td:nth-child(2){color:var(--muted);}
+  .plan-table tr.section-done .sec-ok{color:var(--check);}
+
+  .row-card{background:var(--card); color:var(--fg); border-radius:14px; padding:16px 20px;
+    display:flex; gap:16px; align-items:flex-start; margin-bottom:10px; cursor:pointer; transition:transform .12s;
+    border:2px solid var(--border); box-shadow:var(--shadow);}
+  .row-card:hover{transform:translateY(-2px);}
+  .row-card.topic-done-card{outline:3px solid var(--lime); outline-offset:-3px;}
+  .row-card .time{font-weight:bold; font-size:13px; white-space:nowrap; background:var(--lime-bright); color:#111;
+    border-radius:999px; padding:4px 12px; margin-top:2px; border:1.5px solid var(--border);}
+  .row-card b{font-size:14.5px;}
+  .row-card.topic-done-card b{color:var(--muted); text-decoration:line-through;}
+  .row-card .desc{display:block; font-size:13px; color:var(--soft); margin-top:2px;}
+  .row-card .go{margin-left:auto; align-self:center; display:flex; flex-direction:column; gap:6px; align-items:flex-end;}
+  .sec-progress{background:var(--card); border:2px solid var(--border); border-radius:14px; padding:14px 20px; margin-bottom:18px;
+    box-shadow:var(--shadow);}
+  .sec-progress .sp-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px;}
+  .sec-progress .sp-label{font-weight:bold; text-transform:uppercase; font-size:12.5px; letter-spacing:1px;}
+
+  .draft-tag{display:inline-block; background:var(--card); color:var(--fg); font-weight:bold; font-size:12px;
+    text-transform:uppercase; letter-spacing:1px; border-radius:999px; padding:6px 16px; border:2px solid var(--border);}
+  .draft-tag.p{background:var(--lime-bright); color:#111;}
+  .draft-block{background:var(--card); color:var(--fg); border-radius:16px; padding:22px 26px; margin-bottom:14px;
+    border:2px solid var(--border); box-shadow:var(--shadow);}
+  .draft-block h3{font-size:15px; text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px;}
+  .draft-block ol, .draft-block ul{margin:0 0 0 20px;}
+  .draft-block ol li{font-size:14.5px; color:var(--card-fg); margin-bottom:5px;}
+  .goal-text{font-size:15px; color:var(--fg);}
+  .topic-nav{display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;}
+  .nav-btn{background:var(--card); color:var(--fg); border:2px solid var(--border); cursor:pointer; border-radius:999px;
+    padding:11px 20px; font-weight:bold; font-size:13px; text-transform:uppercase; letter-spacing:.8px;}
+  .nav-btn:hover{background:var(--lime-bright); color:#111;}
+  .nav-btn.lime{background:var(--lime-bright); color:#111;}
+  .nav-btn.done-btn{background:var(--lime-bright); color:#111;}
+
+  .tickets{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px;}
+  .ticket{background:var(--card); color:var(--fg); border-radius:16px; padding:20px; position:relative;
+    border:2px solid var(--border); box-shadow:var(--shadow);}
+  .ticket::before{content:""; position:absolute; left:-9px; top:50%; transform:translateY(-50%);
+    width:14px; height:14px; border-radius:50%; background:var(--bg); border:2px solid var(--border);}
+  .ticket.done{outline:3px solid var(--lime); outline-offset:-3px;}
+  .ticket h4{font-size:14.5px; text-transform:uppercase; margin-bottom:6px;}
+  .ticket p{font-size:13px; color:var(--soft); margin-bottom:14px;}
+  .tbtn{display:flex; align-items:center; justify-content:space-between; cursor:pointer; width:100%; border:2px solid var(--border);
+    background:var(--lime-bright); color:#111; font-weight:bold; font-size:12.5px; text-transform:uppercase;
+    letter-spacing:1px; border-radius:999px; padding:10px 16px;}
+  .tbtn.tdone{background:var(--fg); color:var(--lime-bright);}
+  .progress-wrap{background:var(--track); border:1.5px solid var(--border); border-radius:999px; height:14px; overflow:hidden; margin:18px 0 6px;}
+  .progress{height:100%; width:0; background:var(--lime); transition:width .3s;}
+  .progress-label{color:var(--muted); font-size:12.5px; text-transform:uppercase; letter-spacing:1px;}
+
+  .q{background:var(--card); color:var(--fg); border-radius:16px; padding:20px 24px; margin-bottom:16px;
+    border:2px solid var(--border); box-shadow:var(--shadow);}
+  .q .q-title{font-weight:bold; font-size:15px; margin-bottom:10px;}
+  .q label{display:block; padding:9px 14px; border-radius:10px; cursor:pointer; margin-bottom:6px;
+    border:1.5px solid var(--line); font-size:14px;}
+  .q label:hover{border-color:var(--fg);}
+  .q input{margin-right:10px; accent-color:#7a9a00;}
+  .q .correct{background:var(--lime-bright); color:#111; border-color:var(--border);}
+  .q .wrong{background:var(--wrong-bg); border-color:var(--wrong-border);}
+  .quiz-btns{display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;}
+  .big-btn{background:var(--lime-bright); color:#111; font-weight:bold; cursor:pointer; border:2px solid var(--border);
+    border-radius:999px; padding:14px 28px; font-size:14px; text-transform:uppercase; letter-spacing:1.5px;}
+  .big-btn.ghost{background:var(--card); color:var(--fg);}
+  #quizResult{display:none; margin-top:16px; font-weight:bold; font-size:16px; border-radius:14px; padding:14px 20px;}
+  #quizResult.good{background:var(--lime-bright); color:#111; border:2px solid var(--border);}
+  #quizResult.mid{background:var(--card); color:var(--fg); border:2px solid var(--border);}
+  #quizResult.bad{background:var(--wrong-bg); color:var(--fg); border:2px solid var(--wrong-border);}
+
+  footer{padding:40px 0 50px; border-top:2px solid var(--border);}
+  .footer-in{display:flex; align-items:center; gap:16px; flex-wrap:wrap;}
+  .footer-in .note{color:var(--muted); font-size:12.5px;}
+  .footer-in .up{margin-left:auto; background:var(--lime-bright); color:#111; font-weight:bold; text-decoration:none;
+    border-radius:999px; padding:12px 24px; font-size:13px; text-transform:uppercase; letter-spacing:1px; cursor:pointer; border:2px solid var(--border);}
+
+  @media (max-width:760px){
+    .header-in{gap:8px;}
+    .crumb{order:5; width:100%;}
+    nav{order:6; width:100%; margin-left:0; gap:4px;}
+    nav a{padding:5px 9px; font-size:11px;}
+    .mode-controls{order:4; margin-left:auto;}
+    .btn-label{display:none;}
+    section{padding:36px 0;}
+    .hero{padding:36px 0 24px;}
+    .card, .draft-block{padding:18px;}
+    .c-card{padding:18px;}
+    .row-card{flex-wrap:wrap; gap:10px;}
+    .row-card .go{flex-direction:row; width:100%; align-items:stretch; justify-content:flex-start;}
+    .row-card .go .tgo{flex:1; text-align:center;}
+    .plan-table{font-size:13px;}
+    .plan-table th,.plan-table td{padding:7px 8px;}
+    .hero-facts span{font-size:11.5px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .marquee-inner{animation:none;}
+    .flake{animation-duration:30s !important;}
+    .garland .bulb{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="snow-layer" id="snowLayer"></div>
+
+<header>
+  <div class="wrap header-in">
+    <a class="logo" onclick="showHome()">Юный корреспондент</a>
+    <span class="crumb" id="crumb"></span>
+    <div class="mode-controls">
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Переключить светлую/тёмную тему — выбор запоминается">
+        <span id="themeIcon">🌙</span><span class="btn-label">Тема</span>
+      </button>
+      <button class="ny-btn" id="nyBtn" onclick="toggleNY()" title="Новогодний режим: снег, гирлянда, счётчик дней до праздника">
+        <span id="nyIcon">🎄</span><span class="btn-label">Новый год</span>
+      </button>
+    </div>
+    <nav id="nav">
+      <a data-anchor="about">О программе</a>
+      <a data-anchor="content">Содержание</a>
+      <a data-anchor="plan">Планирование</a>
+      <a data-anchor="control">Контроль</a>
+      <a data-anchor="quiz">Проверь себя</a>
+    </nav>
+  </div>
+</header>
+<div class="garland" id="garland"><div class="wire"></div></div>
+
+<!-- ================= ГЛАВНАЯ ================= -->
+<div class="view show" id="view-home">
+
+  <div class="hero">
+    <span class="hero-star" style="top:40px; right:60px;">✦</span>
+    <span class="hero-star" style="top:150px; right:180px; font-size:20px;">✦</span>
+    <div class="wrap">
+      <div class="date-pill">34 учебных часа · 1 раз в неделю</div>
+      <h1 class="big">Юный<br><span class="lime">Корреспондент</span></h1>
+      <div class="place">4 класс · 9–11 лет · социально-коммуникативное направление</div>
+      <div class="ny-banner" id="nyBanner"></div>
+      <div class="mode-hint">
+        <span class="h-ic">🌙</span><span><b>Хотите другую тему?</b> Кнопки вверху страницы: <b>«Тема»</b> переключает светлый и тёмный вид, <b>«Новый год»</b> включает праздник — снег, гирлянду и счётчик дней до 1 января. Ваш выбор запомнится.</span>
+      </div>
+      <button class="hero-btn" onclick="gotoAnchor('about')">Смотреть программу <span>→</span></button>
+      <div class="hero-facts">
+        <span>занятия по 45 минут</span>
+        <span>6 разделов · 34 темы</span>
+        <span>2 выпуска классной газеты</span>
+        <span>вид программы: авторская</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee"><div class="marquee-inner">
+    Юный корреспондент ✦ классная газета ✦ медиаграмотность ✦ связная речь ✦ редакция класса ✦ интервью ✦ репортаж ✦ Юный корреспондент ✦ классная газета ✦ медиаграмотность ✦ связная речь ✦ редакция класса ✦ интервью ✦ репортаж ✦
+  </div></div>
+
+  <section id="about">
+    <div class="wrap">
+      <h2 class="sec-title">О программе <span class="lime">✱</span></h2>
+      <p class="sec-lead">Пояснительная записка: назначение, новизна, цель и задачи курса</p>
+
+      <div class="grid g2" style="margin-bottom:14px;">
+        <div class="card">
+          <h3>Назначение и актуальность</h3>
+          <p>Программа направлена на развитие связной речи, коммуникативных умений, медиаграмотности и интернет-безопасности четвероклассников. Актуальность обусловлена тем, что современные дети живут в информационно насыщенной среде, но испытывают трудности при формулировании собственных мыслей, написании связных текстов и критическом анализе информации.</p>
+          <p style="margin-top:8px;">Программа даёт навыкам реальное применение: дети не просто выполняют упражнения по русскому языку, а создают востребованный продукт — классную газету.</p>
+        </div>
+        <div class="card">
+          <h3>Перспективность</h3>
+          <p>Перспективность заключается в формировании метапредметных навыков, критического мышления, командной работы и основ безопасного поведения в цифровой среде.</p>
+          <p style="margin-top:8px;"><strong>Цель:</strong> развитие связной речи, коммуникативных умений, медиаграмотности и интернет-безопасности четвероклассников через практику создания классной газеты.</p>
+        </div>
+      </div>
+
+      <div class="notice" style="margin-bottom:14px;">
+        <h3>Новизна программы</h3>
+        <p>Программа является авторской. Её новизна заключается в объединении основ журналистики, медиаграмотности и повседневной жизни младших школьников. В отличие от обычных речевых практик, программа выстроена в виде реальной редакции (с распределением ролей, редакционными совещаниями и дедлайнами) и завершается созданием практического продукта — двух выпусков печатной газеты, что обеспечивает высокую мотивацию и осознанность обучения.</p>
+      </div>
+
+      <div class="grid g3" style="margin-bottom:14px;">
+        <div class="card"><h3>Образовательные задачи</h3><p>Познакомить с профессиями редакции; освоить жанры заметки, интервью, репортажа, отзыва; научить структурировать текст (заголовок — лид — основная часть — вывод).</p></div>
+        <div class="card"><h3>Развивающие задачи</h3><p>Развивать умение отбирать факты, отличать факт от мнения, редактировать черновик, работать в группе по распределённым ролям.</p></div>
+        <div class="card"><h3>Воспитательные задачи</h3><p>Воспитывать ответственность за достоверность и этику публикации, интерес к жизни класса и школы, уважение к чужому мнению.</p></div>
+      </div>
+
+      <div class="card res-card">
+        <div class="table-scroll">
+        <table>
+          <tr><th>Группа результатов</th><th>Ученик научится</th></tr>
+          <tr><td class="k">Личностные</td><td>проявляет интерес к общественной жизни класса и школы; осознаёт ответственность за опубликованный материал; умеет договариваться и выполнять свою роль в команде; с уважением относится к мнению собеседника.</td></tr>
+          <tr><td class="k">Метапредметные</td><td>находит и отбирает информацию по заданной теме из 2–3 источников; составляет план текста и следует ему; различает факт и мнение на простых примерах; работает в группе по инструкции; оценивает результат по критериям (заголовок, логичность, грамотность, оформление).</td></tr>
+        </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="content">
+    <div class="wrap">
+      <h2 class="sec-title">Содержание <span class="lime">программы</span></h2>
+      <p class="sec-lead">Шесть разделов. Нажмите на раздел — откроется страница с темами, а из неё — страница каждого занятия с целью и ходом. Отмечайте пройденные темы — прогресс отразится здесь и в планировании</p>
+
+      <div class="total-progress">
+        <div class="tp-row">
+          <span class="tp-label">Прогресс курса</span>
+          <span class="tp-note" id="totalLabel">Пройдено 0 из 34 тем</span>
+          <span class="reset-link" onclick="resetProgress()">сбросить отметки</span>
+        </div>
+        <div class="big-bar"><div class="big-fill" id="totalFill"></div></div>
+      </div>
+
+      <div class="content-grid" id="contentGrid"></div>
+    </div>
+  </section>
+
+  <div class="marquee rev"><div class="marquee-inner">
+    Тематическое планирование ✦ 34 часа ✦ 6 разделов ✦ Тематическое планирование ✦ 34 часа ✦ 6 разделов ✦ Тематическое планирование ✦ 34 часа ✦ 6 разделов ✦
+  </div></div>
+
+  <section class="light" id="plan">
+    <div class="wrap">
+      <h2 class="sec-title">Тематическое <span class="ink">планирование</span></h2>
+      <p class="sec-lead">34 часа за учебный год · галочки отмечают пройденные темы</p>
+      <div class="table-scroll">
+        <table class="plan-table" id="planTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="control">
+    <div class="wrap">
+      <h2 class="sec-title">Контроль <span class="lime">и материалы</span></h2>
+      <p class="sec-lead">Как оцениваются результаты и что понадобится на занятиях</p>
+
+      <div class="grid g2" style="margin-bottom:22px;">
+        <div class="card"><h3>Формы контроля</h3><ul>
+          <li><strong>Портфолио ученика</strong> — тексты всех жанров, накопленные за год;</li>
+          <li><strong>Два выпуска газеты</strong> — готовые номера, собранные группой;</li>
+          <li><strong>Итоговая защита</strong> — «Мой лучший материал»;</li>
+          <li><strong>Наблюдение за работой в группе</strong> — по чек-листу ролей.</li>
+        </ul></div>
+        <div class="card"><h3>Материально-техническое обеспечение</h3><ul style="margin:0;">
+          <li>листы А3 и А2;</li>
+          <li>цветные карандаши и фломастеры;</li>
+          <li>клей, ножницы;</li>
+          <li>принтер (по возможности);</li>
+          <li>фотоаппарат или телефон с камерой (с согласия родителей);</li>
+          <li>образцы детских газет;</li>
+          <li>карточки с заданиями и критериями оценивания.</li>
+        </ul></div>
+      </div>
+
+      <h2 class="sec-title" style="font-size:clamp(22px,4vw,36px);">Чек-лист <span class="lime">ролей в группе</span></h2>
+      <p class="sec-lead">Нажмите «Отметить» — карточка станет готовой</p>
+      <div class="tickets">
+        <div class="ticket"><h4>Корреспондент</h4><p>Собрал факты и написал черновик</p><button class="tbtn">Отметить <span>→</span></button></div>
+        <div class="ticket"><h4>Редактор</h4><p>Проверил логичность и структуру</p><button class="tbtn">Отметить <span>→</span></button></div>
+        <div class="ticket"><h4>Корректор</h4><p>Исправил ошибки</p><button class="tbtn">Отметить <span>→</span></button></div>
+        <div class="ticket"><h4>Фотограф</h4><p>Подобрал снимки с подписями</p><button class="tbtn">Отметить <span>→</span></button></div>
+        <div class="ticket"><h4>Дизайнер</h4><p>Оформил макет и рубрики</p><button class="tbtn">Отметить <span>→</span></button></div>
+        <div class="ticket"><h4>Этика публикации</h4><p>Материалы опубликованы с согласия участников</p><button class="tbtn">Отметить <span>→</span></button></div>
+      </div>
+      <div class="progress-wrap"><div class="progress" id="checkProgress"></div></div>
+      <div class="progress-label" id="checkLabel">Готово 0 из 6</div>
+    </div>
+  </section>
+
+  <div class="marquee"><div class="marquee-inner">
+    Проверь себя ✦ юный корреспондент ✦ Проверь себя ✦ юный корреспондент ✦ Проверь себя ✦ юный корреспондент ✦
+  </div></div>
+
+  <section id="quiz">
+    <div class="wrap">
+      <h2 class="sec-title">Проверь <span class="lime">себя</span></h2>
+      <p class="sec-lead">Мини-тест по материалам курса — можно использовать на итоговом занятии</p>
+
+      <div class="q" data-answer="b">
+        <p class="q-title">1. Как называется короткий вводный абзац заметки, который цепляет читателя?</p>
+        <label><input type="radio" name="q1" value="a">Рубрика</label>
+        <label><input type="radio" name="q1" value="b">Лид</label>
+        <label><input type="radio" name="q1" value="c">Колонка</label>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-title">2. Какой вопрос даёт собеседнику возможность развернуть ответ?</p>
+        <label><input type="radio" name="q2" value="a">Закрытый («Тебе понравилось?»)</label>
+        <label><input type="radio" name="q2" value="b">Открытый («Что тебе больше всего понравилось?»)</label>
+        <label><input type="radio" name="q2" value="c">Вопрос без слов</label>
+      </div>
+      <div class="q" data-answer="a">
+        <p class="q-title">3. Что из этого — факт, а не мнение?</p>
+        <label><input type="radio" name="q3" value="a">«В классе 25 учеников»</label>
+        <label><input type="radio" name="q3" value="b">«Уроки математики скучные»</label>
+        <label><input type="radio" name="q3" value="c">«Лучший фильм — про космос»</label>
+      </div>
+      <div class="q" data-answer="b">
+        <p class="q-title">4. Прежде чем опубликовать фото одноклассника в газете, нужно...</p>
+        <label><input type="radio" name="q4" value="a">сразу повесить на стенд</label>
+        <label><input type="radio" name="q4" value="b">получить его согласие (и согласие родителей)</label>
+        <label><input type="radio" name="q4" value="c">размыть лицо всем, кроме себя</label>
+      </div>
+      <div class="q" data-answer="c">
+        <p class="q-title">5. Кто в редакции проверяет текст на ошибки?</p>
+        <label><input type="radio" name="q5" value="a">Дизайнер</label>
+        <label><input type="radio" name="q5" value="b">Фотограф</label>
+        <label><input type="radio" name="q5" value="c">Корректор</label>
+      </div>
+
+      <div class="quiz-btns">
+        <button class="big-btn" id="checkQuiz">Проверить ответы</button>
+        <button class="big-btn ghost" id="resetQuiz">Сбросить</button>
+      </div>
+      <div id="quizResult"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap footer-in">
+      <span class="logo" onclick="showHome()">Юный корреспондент</span>
+      <span class="note">Программа внеурочной деятельности · 4 класс (9–11 лет) · 34 часа · <span id="footThemeNote"></span></span>
+      <span class="up" onclick="window.scrollTo({top:0, behavior:'smooth'})">Наверх ↑</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= СТРАНИЦА РАЗДЕЛА ================= -->
+<div class="view" id="view-section">
+  <div class="hero">
+    <span class="hero-star" style="top:40px; right:60px;">✦</span>
+    <div class="wrap">
+      <div class="date-pill" id="secPill"></div>
+      <h2 class="big" id="secTitle"></h2>
+      <p class="sec-lead" id="secIdeas"></p>
+      <button class="hero-btn" onclick="showHome()">← На главную</button>
+    </div>
+  </div>
+  <div class="marquee"><div class="marquee-inner" id="secMarquee"></div></div>
+  <section>
+    <div class="wrap">
+      <h2 class="sec-title">Темы <span class="lime">раздела</span></h2>
+      <p class="sec-lead">Нажмите «Открыть занятие» — откроется страница с целью и ходом занятия. Отмечайте пройденные темы кнопкой «Пройдено». Сменить оформление можно кнопками «Тема» и «Новый год» вверху страницы</p>
+
+      <div class="sec-progress">
+        <div class="sp-row">
+          <span class="sp-label">Прогресс раздела</span>
+          <span class="tp-note" id="secProgLabel"></span>
+          <button class="tgo" id="secMarkAll" onclick="toggleSectionDone()">Отметить раздел пройденным</button>
+        </div>
+        <div class="mini-bar" style="margin-top:4px;"><div class="fill" id="secProgFill"></div></div>
+      </div>
+
+      <div id="secTopics"></div>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap footer-in">
+      <span class="logo" onclick="showHome()">Юный корреспондент</span>
+      <span class="note" id="secFoot"></span>
+      <span class="up" onclick="window.scrollTo({top:0, behavior:'smooth'})">Наверх ↑</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= СТРАНИЦА ТЕМЫ ================= -->
+<div class="view" id="view-topic">
+  <div class="hero">
+    <div class="wrap">
+      <span class="draft-tag">Черновая версия</span>
+      <div style="margin-top:10px;"></div>
+      <span class="draft-tag p" id="topicDoneTag" style="display:none;">✓ Тема пройдена</span>
+      <div class="date-pill" id="topicPill" style="margin-top:14px;"></div>
+      <h2 class="big" id="topicTitle"></h2>
+      <p class="sec-lead" id="topicDesc"></p>
+      <button class="hero-btn" id="topicDoneBtn" onclick="toggleTopicDone(currentTopic)">
+        <span id="topicDoneText">Отметить как пройденную</span><span>✓</span>
+      </button>
+    </div>
+  </div>
+  <section style="padding-top:10px;">
+    <div class="wrap">
+      <div class="draft-block">
+        <h3>Цель занятия (примерная)</h3>
+        <p class="goal-text" id="topicGoal"></p>
+      </div>
+      <div class="draft-block">
+        <h3>Ход занятия (45 мин)</h3>
+        <ol id="topicPlan"></ol>
+      </div>
+      <div class="draft-block">
+        <h3>Материалы</h3>
+        <p id="topicMaterials"></p>
+      </div>
+      <div class="topic-nav">
+        <button class="nav-btn" onclick="openSection(currentSection)">← К списку тем</button>
+        <button class="nav-btn" id="btnPrev">← Предыдущая</button>
+        <button class="nav-btn lime" id="btnNext">Следующая →</button>
+        <button class="nav-btn" onclick="showHome()">На главную ⌂</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ==================== ТЕМА (светлая/тёмная) ====================
+  const THEME_KEY = 'yk_theme';
+  function applyTheme(t){
+    document.body.classList.toggle('dark', t === 'dark');
+    document.getElementById('themeIcon').textContent = t === 'dark' ? '☀️' : '🌙';
+    updateMetaColor();
+    updateFootNote();
+  }
+  function toggleTheme(){
+    const dark = !document.body.classList.contains('dark');
+    applyTheme(dark ? 'dark' : 'light');
+    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch(e){}
+  }
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch(e){}
+  applyTheme(savedTheme);
+
+  // ==================== НОВОГОДНИЙ РЕЖИМ ====================
+  const NY_KEY = 'yk_newyear';
+  let nyTimer = null;
+
+  function updateMetaColor(){
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const dark = document.body.classList.contains('dark');
+    const ny = document.body.classList.contains('new-year');
+    meta.setAttribute('content', ny ? (dark ? '#0d1a12' : '#f2f8ff') : (dark ? '#121212' : '#FFFFE0'));
+  }
+
+  function buildSnow(){
+    const layer = document.getElementById('snowLayer');
+    layer.innerHTML = '';
+    const glyphs = ['❄','❅','❆','•'];
+    const count = window.innerWidth < 760 ? 40 : 70;
+    for (let i = 0; i < count; i++){
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.fontSize = (9 + Math.random() * 14) + 'px';
+      f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+      const dur = 7 + Math.random() * 9;
+      f.style.animationDuration = dur + 's';
+      f.style.animationDelay = (-Math.random() * dur) + 's';
+      layer.appendChild(f);
+    }
+  }
+
+  function buildGarland(){
+    const g = document.getElementById('garland');
+    g.querySelectorAll('.bulb').forEach(b => b.remove());
+    // Гирлянда не тронута: красный, зелёный, жёлтый — чередуются по кругу
+    const colors = ['#e53935', '#43a047', '#ffd54f'];
+    const w = g.offsetWidth || window.innerWidth;
+    const n = Math.max(14, Math.floor(w / 45));
+    for (let i = 0; i < n; i++){
+      const b = document.createElement('span');
+      b.className = 'bulb';
+      const c = colors[i % colors.length];
+      b.style.color = c;
+      b.style.background = c;
+      b.style.left = (i / n * 100) + '%';
+      b.style.animationDelay = (i % 3) * 0.37 + 's';
+      g.appendChild(b);
+    }
+  }
+
+  function updateCountdown(){
+    const now = new Date();
+    const target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+    if (now.getMonth() === 0 && now.getDate() === 1){
+      document.getElementById('nyBanner').textContent = '🎄 С Новым годом!';
+      return;
+    }
+    const diff = target - now;
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const d1 = days % 10, d2 = days % 100;
+    let word = 'дней';
+    if (d2 < 11 || d2 > 14){
+      if (d1 === 1) word = 'день';
+      else if (d1 >= 2 && d1 <= 4) word = 'дня';
+    }
+    document.getElementById('nyBanner').innerHTML =
+      '🎄 До Нового года: <span class="ny-num">' + days + '</span> ' + word + ' ' + hours + ' ч.';
+  }
+
+  function updateFootNote(){
+    const dark = document.body.classList.contains('dark');
+    const ny = document.body.classList.contains('new-year');
+    let mode = 'светлая тема';
+    if (ny && dark) mode = 'тёмная тема · новогодний режим';
+    else if (ny) mode = 'светлая тема · новогодний режим';
+    else if (dark) mode = 'тёмная тема';
+    document.getElementById('footThemeNote').textContent = 'Оформление: ' + mode;
+  }
+
+  function applyNY(on){
+    document.body.classList.toggle('new-year', on);
+    document.getElementById('nyIcon').textContent = on ? '❄️' : '🎄';
+    document.getElementById('nyBtn').title = on ? 'Выключить новогодний режим' : 'Включить новогодний режим';
+    updateMetaColor();
+    updateFootNote();
+    if (on){
+      buildSnow();
+      buildGarland();
+      updateCountdown();
+      clearInterval(nyTimer);
+      nyTimer = setInterval(updateCountdown, 60000);
+    } else {
+      document.getElementById('snowLayer').innerHTML = '';
+      document.getElementById('garland').querySelectorAll('.bulb').forEach(b => b.remove());
+      clearInterval(nyTimer);
+    }
+  }
+
+  function toggleNY(){
+    const on = !document.body.classList.contains('new-year');
+    applyNY(on);
+    try { localStorage.setItem(NY_KEY, on ? 'on' : 'off'); } catch(e){}
+  }
+
+  let savedNY = 'off';
+  try { savedNY = localStorage.getItem(NY_KEY) || 'off'; } catch(e){}
+  applyNY(savedNY === 'on');
+
+  window.addEventListener('resize', function(){
+    if (document.body.classList.contains('new-year')){
+      buildGarland();
+      buildSnow();
+    }
+  });
+
+  // Правильное слово: 3–4 часа, остальные — часов
+  function hw(n){ return (n % 10 === 3 || n % 10 === 4) ? 'часа' : 'часов'; }
+
+  // ==================== ДАННЫЕ (по варианту проекта) ====================
+  const SECTIONS = [
+    {title:"Введение в журналистику", hours:4,
+     ideas:"Знакомство с целями курса; распределение постоянных ролей в «редакции класса»; первичное представление о медиапространстве; тренировка наблюдательности — поиск «новости» в школьном коридоре, столовой, на площадке.",
+     topics:[
+       {name:"Вводное занятие. Инструктаж по технике безопасности. Что такое журналистика?",
+        desc:"Знакомство с целями курса и правилами безопасности. Первый разговор о том, кто такой журналист и чем он занимается.",
+        goal:"Познакомить детей с программой курса и правилами безопасности; сформировать первичное представление о журналистике и вызвать интерес к созданию классной газеты.",
+        plan:[
+          "Приветствие, знакомство с программой курса и правилами безопасности — 7 мин;",
+          "Беседа «Кто такой журналист и что он делает?» с примерами из детских газет — 8 мин;",
+          "Мозговой штурм «О чём могла бы писать наша классная газета?» — 15 мин;",
+          "Обсуждение итогов года: что мы создадим (2 выпуска газеты) и как будем работать — 10 мин;",
+          "Рефлексия «Что меня удивило и что запомнилось» — 5 мин."
+        ],
+        materials:"Памятка по технике безопасности, образцы детских газет, доска или флипчарт."},
+       {name:"Кто работает в редакции: корреспондент, редактор, фотограф, дизайнер, корректор",
+        desc:"Распределение постоянных ролей в «редакции класса»: каждый ученик получает свою журналистскую «профессию».",
+        goal:"Познакомить с профессиями редакции; распределить постоянные роли в «редакции класса» и договориться о правилах командной работы.",
+        plan:[
+          "Разминка «Угадай профессию» по описанию действий — 5 мин;",
+          "Рассказ о профессиях редакции: кто чем занимается и почему нужен каждый — 10 мин;",
+          "Распределение ролей в «редакции класса», изготовление бейджей-«пропусков» — 15 мин;",
+          "Мини-игра «Собираем номер»: каждый объясняет, что он делает для выпуска газеты — 10 мин;",
+          "Итоги: договор о правилах работы редакции, рефлексия — 5 мин."
+        ],
+        materials:"Карточки с названиями профессий, заготовки бейджей, фломастеры, скотч."},
+       {name:"Какие бывают газеты и журналы: детские, школьные, районные",
+        desc:"Первичное представление о медиапространстве: чем отличаются детские, школьные и районные издания.",
+        goal:"Сформировать представление о видах печатных изданий и их отличиях; учиться сравнивать газеты по рубрикам, оформлению и читателю.",
+        plan:[
+          "Разминка «Назови журнал или газету, которые видел» — 5 мин;",
+          "Рассматривание и «чтение» образцов детских, школьных и районных газет — 10 мин;",
+          "Сравнение изданий по таблице: для кого, какие рубрики, как оформлено — 15 мин;",
+          "Обсуждение «На какую газету похожа наша будущая?» — 10 мин;",
+          "Рефлексия «Чем газета отличается от журнала» — 5 мин."
+        ],
+        materials:"3–4 образца разных изданий, таблица сравнения на доске."},
+       {name:"Игра «Кто быстрее найдёт новость?»: учимся замечать события вокруг",
+        desc:"Тренировка наблюдательности — поиск «новости» в школьном коридоре, столовой, на площадке.",
+        goal:"Развивать наблюдательность и умение замечать события, пригодные для новости; учиться объяснять, почему событие интересно читателю.",
+        plan:[
+          "Разбор правил игры: что считается «новостью», на что смотреть — 5 мин;",
+          "Поиск «новостей» по школе (коридор, столовая, площадка) в парах — 20 мин;",
+          "Презентация находок: «Я заметил...» — 10 мин;",
+          "Выбор самой интересной новости голосованием, обсуждение почему — 7 мин;",
+          "Рефлексия «Что я теперь замечаю вокруг» — 3 мин."
+        ],
+        materials:"Блокноты или листы для записей, ручки, таймер."}
+     ]},
+    {title:"Медиаграмотность и безопасность", hours:4,
+     ideas:"Разбор простых примеров ложных новостей; алгоритм проверки информации; правила публикации личных данных и фото с согласия; понятие авторства и ссылки на источник; практическая игра-проверка.",
+     topics:[
+       {name:"Что такое фейк? Как отличить правду от вымысла",
+        desc:"Разбор простых примеров ложных новостей.",
+        goal:"Сформировать представление о фейке; научить замечать признаки ложной новости (сенсационность, отсутствие источника, неточности).",
+        plan:[
+          "Разминка «Правда или вымысел?» по коротким утверждениям — 5 мин;",
+          "Разбор 2–3 примеров фейков: почему это неправда — 10 мин;",
+          "Работа в группах: ищем признаки фейка в предложенных «новостях» — 18 мин;",
+          "Обсуждение находок: какие признаки встретились чаще — 7 мин;",
+          "Рефлексия «Как я проверю новость перед тем, как поверить» — 5 мин."
+        ],
+        materials:"Карточки с примерами «новостей», маркеры."},
+       {name:"Правила безопасного поведения в интернете",
+        desc:"Правила публикации личных данных и фото только с согласия.",
+        goal:"Освоить правила публикации личных данных и фотографий только с согласия человека; закрепить базовые правила безопасного поведения в интернете.",
+        plan:[
+          "Разминка «Что можно публиковать, а что нет» — 5 мин;",
+          "Обсуждение правил: личные данные, фото, согласие — 10 мин;",
+          "Разбор ситуаций в группах: как поступить — 18 мин;",
+          "Составление памятки «Публикуем безопасно» для класса — 7 мин;",
+          "Рефлексия «Правило, которое запомню» — 5 мин."
+        ],
+        materials:"Карточки с ситуациями, лист для памятки, маркеры."},
+       {name:"Авторское право: почему нельзя брать чужое",
+        desc:"Понятие авторства и ссылки на источник.",
+        goal:"Сформировать понимание авторства: чужие тексты и картинки нельзя брать без разрешения и указания источника.",
+        plan:[
+          "Разминка «Чьё это?»: кому принадлежат стихи, картины, мультфильмы — 5 мин;",
+          "Объяснение авторства и ссылки на источник с примерами — 10 мин;",
+          "Упражнение «Укажи источник»: оформляем заимствования правильно — 15 мин;",
+          "Обсуждение: почему брать чужое без разрешения — нечестно — 10 мин;",
+          "Рефлексия «Правило авторства своими словами» — 5 мин."
+        ],
+        materials:"Примеры материалов с указанием и без указания источника."},
+       {name:"Игра «Проверь новость»: проверяем 2–3 примера по алгоритму",
+        desc:"Практическая игра: алгоритм проверки — кто источник, есть ли фото, совпадает ли с другими источниками.",
+        goal:"Отработать алгоритм проверки информации на 2–3 примерах: кто источник, есть ли подтверждение, совпадают ли данные в разных источниках.",
+        plan:[
+          "Повторение алгоритма проверки: источник, подтверждение, сравнение — 7 мин;",
+          "Распределение на команды и раздача «новостей» — 3 мин;",
+          "Проверка 2–3 новостей по алгоритму в командах — 20 мин;",
+          "Представление вердиктов: «фейк» или «правда» и почему — 10 мин;",
+          "Рефлексия «Что я проверю в первую очередь» — 5 мин."
+        ],
+        materials:"Карточки с новостями, алгоритм проверки на доске."}
+     ]},
+    {title:"Слово — главный инструмент журналиста", hours:7,
+     ideas:"Упражнения на точность речи; игра для отработки вопросов; разбор детских текстов на факт/мнение; написание заметки по шаблону; взаимное редактирование в парах; конкурс с критериями оценивания.",
+     topics:[
+       {name:"Секреты правильной речи: точность, краткость, ясность",
+        desc:"Упражнения на точность речи: «скажи то же самое короче».",
+        goal:"Тренировать точность, краткость и ясность речи; учиться заменять длинные формулировки точными и короткими.",
+        plan:[
+          "Разминка «Скажи по-другому»: замена повторов и расплывчатых слов — 7 мин;",
+          "Разбор примеров: точная и неточная речь в коротких текстах — 8 мин;",
+          "Упражнение «Скажи то же самое короче» в парах по карточкам — 18 мин;",
+          "Обсуждение: какие формулировки получились удачнее и почему — 7 мин;",
+          "Рефлексия «Три слова о точности речи» — 5 мин."
+        ],
+        materials:"Карточки с фразами для сокращения, доска."},
+       {name:"Учимся задавать вопросы: открытые и закрытые вопросы",
+        desc:"Игра «Берём интервью у игрушки» для отработки открытых и закрытых вопросов.",
+        goal:"Научить различать открытые и закрытые вопросы; формулировать вопросы, которые помогают получить развёрнутый ответ.",
+        plan:[
+          "Разминка «Да/нет»: догадайся, что загадано, только вопросами — 5 мин;",
+          "Объяснение с примерами: закрытый и открытый вопрос — 8 мин;",
+          "Игра «Берём интервью у игрушки»: перекладываем вопросы в открытую форму — 20 мин;",
+          "Разбор лучших вопросов: какие дали развёрнутый ответ — 7 мин;",
+          "Рефлексия «Какой вопрос я задал бы журналисту» — 5 мин."
+        ],
+        materials:"Игрушка-«собеседник», карточки с примерами вопросов."},
+       {name:"Что такое факт и мнение? Учимся различать на примерах",
+        desc:"Разбор 2–3 детских текстов на факт/мнение.",
+        goal:"Научить различать факт и мнение на простых примерах; находить в тексте утверждения, которые можно проверить.",
+        plan:[
+          "Разминка «Верю — не верю» по коротким утверждениям — 5 мин;",
+          "Объяснение: факт можно проверить, мнение — это чьё-то отношение — 8 мин;",
+          "Разметка 2–3 текстов: подчёркиваем факты и мнения разными цветами — 20 мин;",
+          "Обсуждение спорных случаев: «А это факт или мнение?» — 7 мин;",
+          "Рефлексия «Одно из моих мнений и один факт обо мне» — 5 мин."
+        ],
+        materials:"Копии коротких текстов, карандаши двух цветов."},
+       {name:"Как написать заметку: заголовок — лид — основная часть — вывод",
+        desc:"Написание заметки по шаблону: сначала цепляющий заголовок, затем лид, основная часть и вывод.",
+        goal:"Освоить структуру заметки (заголовок — лид — основная часть — вывод) и написать пробную заметку по шаблону.",
+        plan:[
+          "Разминка «Придумай заголовок» к короткому описанию события — 7 мин;",
+          "Разбор структуры заметки на готовом примере — 8 мин;",
+          "Написание пробной заметки по шаблону на выбранную тему — 20 мин;",
+          "Чтение 2–3 заметок вслух, обсуждение заголовков и лидов — 7 мин;",
+          "Рефлексия «Что было труднее всего» — 3 мин."
+        ],
+        materials:"Шаблон заметки, образцы заголовков, листы, ручки."},
+       {name:"Редактирование текста: убираем лишнее, исправляем ошибки",
+        desc:"Взаимное редактирование в парах: убираем лишнее, исправляем ошибки.",
+        goal:"Сформировать навык редактирования черновика: убирать лишнее, исправлять ошибки и улучшать формулировки в паре с товарищем.",
+        plan:[
+          "Разминка «Найди ошибку» в коротком тексте — 7 мин;",
+          "Правила редактора: что убираем, что уточняем, что оставляем — 8 мин;",
+          "Взаимное редактирование черновиков заметок в парах — 20 мин;",
+          "Обсуждение: какие изменения сделали текст лучше — 7 мин;",
+          "Рефлексия «Моя роль редактора» — 3 мин."
+        ],
+        materials:"Черновики заметок, чек-лист редактора, ручки."},
+       {name:"Творческая мастерская «Пишем заметку о классе»",
+        desc:"Каждый пишет собственную заметку о жизни класса по изученному шаблону.",
+        goal:"Написать собственную заметку о жизни класса по изученному шаблону, применив навыки отбора фактов и структурирования текста.",
+        plan:[
+          "Мозговой штурм тем: события и факты из жизни класса — 8 мин;",
+          "Сбор фактов: мини-интервью друг у друга по выбранной теме — 12 мин;",
+          "Написание заметки по шаблону — 18 мин;",
+          "Чтение фрагментов вслух по желанию — 5 мин;",
+          "Рефлексия «Что я умею как корреспондент» — 2 мин."
+        ],
+        materials:"Шаблон заметки, листы, ручки, список тем на доске."},
+       {name:"Конкурс «Лучшая заметка»: презентация и голосование по критериям",
+        desc:"Презентация заметок и голосование по критериям: заголовок, логичность, грамотность.",
+        goal:"Научиться презентовать свою работу и оценивать тексты по критериям (заголовок, логичность, грамотность); учиться уважительно относиться к чужим работам.",
+        plan:[
+          "Напоминание критериев оценки: заголовок, логичность, грамотность — 5 мин;",
+          "Подготовка к презентации: как интересно представить свою заметку — 10 мин;",
+          "Презентация заметок участниками — 15 мин;",
+          "Голосование по критериям, подсчёт голосов — 10 мин;",
+          "Награждение победителей, рефлексия — 5 мин."
+        ],
+        materials:"Критерии на доске, листы для голосования, дипломы-грамоты."}
+     ]},
+    {title:"Жанры журналистики", hours:8,
+     ideas:"Знакомство с жанрами журналистики, игра на распознавание жанров; подготовка вопросов к реальному интервью и его проведение; репортаж по итогам школьного мероприятия; написание отзыва по плану; портрет одноклассника на основе интервью; фоторепортаж с подписями; оформление мини-выпуска.",
+     topics:[
+       {name:"Теория об основных жанрах журналистики, игра «Угадай жанр»",
+        desc:"Знакомство с жанрами журналистики: заметка, интервью, репортаж, отзыв. Игра на распознавание жанров по признакам.",
+        goal:"Познакомить с основными жанрами журналистики (заметка, интервью, репортаж, отзыв) и закрепить умение определять жанр по характерным признакам текста в игре «Угадай жанр».",
+        plan:[
+          "Разминка «Кто и о чём пишет»: подводим к понятию жанра — 5 мин;",
+          "Знакомство с жанрами: заметка, интервью, репортаж, отзыв — признаки и примеры — 12 мин;",
+          "Командная игра «Угадай жанр»: определяем жанр по карточкам с текстами — 15 мин;",
+          "Разбор ошибок и спорных карточек — 8 мин;",
+          "Рефлексия «Какой жанр мне ближе и почему» — 5 мин."
+        ],
+        materials:"Карточки с короткими текстами разных жанров, таблица признаков жанров, жетоны за очки."},
+       {name:"Интервью: как подготовиться и провести",
+        desc:"Подготовка вопросов к реальному интервью, правила его проведения.",
+        goal:"Научить готовить список вопросов к интервью и соблюдать правила его проведения (вежливость, запись ответов, завершение беседы).",
+        plan:[
+          "Разминка «Вопрос-попрыгунчик»: цепочки вопросов друг другу — 5 мин;",
+          "Разбор правил интервью и примеров из детских газет — 10 мин;",
+          "Составление списка из 5–7 вопросов к выбранному человеку — 18 мин;",
+          "Репетиция интервью в парах — 7 мин;",
+          "Рефлексия «Какие вопросы оказались самыми интересными» — 5 мин."
+        ],
+        materials:"Образцы интервью, карточки-помощники «Начало вопроса», листы."},
+       {name:"Ролевая игра «Берём интервью у учителя»",
+        desc:"Проведение интервью с учителем с записью ответов.",
+        goal:"Отработать проведение интервью в реальной ситуации: задать подготовленные вопросы, записать ответы и поблагодарить собеседника.",
+        plan:[
+          "Повторение правил интервью, проверка вопросов — 5 мин;",
+          "Уточнение вопросов вместе с приглашённым учителем — 5 мин;",
+          "Проведение интервью с записью ответов в блокноты — 20 мин;",
+          "Обсуждение: что удалось, что запомнилось из ответов — 10 мин;",
+          "Рефлексия и благодарность собеседнику — 5 мин."
+        ],
+        materials:"Блокноты, ручки, диктофон или телефон (с согласия)."},
+       {name:"Репортаж с места событий: что я видел и слышал",
+        desc:"Репортаж по итогам экскурсии или школьного мероприятия.",
+        goal:"Научить описывать событие от первого лица (что видел и слышал) и передавать атмосферу места; написать репортаж по итогам мероприятия.",
+        plan:[
+          "Разминка «Опиши, что видишь»: взгляд корреспондента — 5 мин;",
+          "Разбор признаков репортажа на примере — 8 мин;",
+          "Написание репортажа по итогам экскурсии или мероприятия — 20 мин;",
+          "Чтение вслух и обсуждение деталей, создающих атмосферу — 7 мин;",
+          "Рефлексия «Что я увидел, чего раньше не замечал» — 5 мин."
+        ],
+        materials:"Блокноты, материалы и впечатления о мероприятии, фото."},
+       {name:"Отзыв о прочитанной книге или фильме",
+        desc:"Написание отзыва по плану: что понравилось — почему — кому советую.",
+        goal:"Научить писать отзыв о книге или фильме по плану: кратко пересказать суть, объяснить своё мнение и порекомендовать другим.",
+        plan:[
+          "Разминка «Моё мнение за 30 секунд» о знакомой книге — 5 мин;",
+          "Разбор плана отзыва на готовом примере — 8 мин;",
+          "Написание отзыва о выбранной книге или фильме — 20 мин;",
+          "Обмен отзывами в парах, поиск интересных рекомендаций — 7 мин;",
+          "Рефлексия «Что я порекомендую классу» — 5 мин."
+        ],
+        materials:"План отзыва на доске, список знакомых книг и фильмов."},
+       {name:"Заметка-портрет «Наш интересный одноклассник»",
+        desc:"Портрет одноклассника на основе интервью с ним.",
+        goal:"Научить составлять портрет человека на основе интервью: отбирать интересные факты и оформлять их в заметку-портрет.",
+        plan:[
+          "Разминка «Найди интересный факт» о себе — 5 мин;",
+          "Мини-интервью с одноклассником по 4–5 вопросам — 12 мин;",
+          "Написание заметки-портрета по собранным фактам — 18 мин;",
+          "Чтение вслух с согласия автора и героя портрета — 7 мин;",
+          "Рефлексия «Что нового я узнал о соседе» — 3 мин."
+        ],
+        materials:"Список вопросов для интервью, листы, ручки."},
+       {name:"Фоторепортаж «Один день из жизни класса»: 3–4 снимка с подписями",
+        desc:"Создание фоторепортажа из 3–4 снимков с подписями.",
+        goal:"Научить рассказывать историю с помощью фотографий: отобрать 3–4 снимка и подписать их так, чтобы получился связный фоторепортаж.",
+        plan:[
+          "Разбор примеров фоторепортажа: как снимки рассказывают историю — 7 мин;",
+          "Выбор сюжетов и съёмка или подбор снимков — 15 мин;",
+          "Отбор 3–4 лучших снимков и написание подписей — 13 мин;",
+          "Сборка фоторепортажа на листе с последовательностью снимков — 7 мин;",
+          "Рефлексия «История, которую рассказали фото» — 3 мин."
+        ],
+        materials:"Камера или телефон (с согласия), распечатки снимков, клей, лист А3."},
+       {name:"Мини-выпуск «Наши новости»: собираем материалы раздела в один лист",
+        desc:"Оформление мини-выпуска: собираем все материалы раздела в один лист.",
+        goal:"Научить отбирать лучшие материалы раздела и компоновать их в единый мини-выпуск; работать по распределённым ролям.",
+        plan:[
+          "Отбор лучших материалов раздела для мини-выпуска — 8 мин;",
+          "Распределение ролей: редактор, корреспонденты, дизайнер — 7 мин;",
+          "Сборка мини-выпуска на одном листе: заголовок, рубрики, материалы — 20 мин;",
+          "Презентация мини-выпуска классу — 7 мин;",
+          "Рефлексия «Что у нас получилось» — 3 мин."
+        ],
+        materials:"Готовые материалы раздела, лист А2 или А3, клей, фломастеры."}
+     ]},
+    {title:"Создаём газету", hours:8,
+     ideas:"Разбор макета настоящей детской газеты; создание макета своего номера; мозговой штурм названий; распределение материалов по рубрикам; редакционное совещание; сборка двух номеров; презентация и обратная связь.",
+     topics:[
+       {name:"Структура газеты: заголовки, рубрики, колонки",
+        desc:"Разбор макета настоящей детской газеты: заголовки, рубрики, колонки.",
+        goal:"Разобрать макет настоящей детской газеты; понять, как устроены заголовки, рубрики и колонки, и зачем они читателю.",
+        plan:[
+          "Рассматривание настоящей детской газеты: что замечаем первым — 8 мин;",
+          "Разбор устройства полосы: заголовки, рубрики, колонки — 10 мин;",
+          "Игра «Найди рубрику»: соотносим материалы и рубрики — 12 мин;",
+          "Обсуждение идей: какие рубрики будут в нашей газете — 10 мин;",
+          "Рефлексия «Зачем газете структура» — 5 мин."
+        ],
+        materials:"Настоящая детская газета, маркеры, карточки с материалами."},
+       {name:"Вёрстка и дизайн номера: макет на листе А3",
+        desc:"Создание макета своего номера на листе А3.",
+        goal:"Научить размещать материалы на макете А3: соблюдать колонки, оставлять место для заголовков и иллюстраций.",
+        plan:[
+          "Разминка «Собери полосу»: раскладка готовых блоков по правилам — 5 мин;",
+          "Правила вёрстки: колонки, отступы, место для заголовков и фото — 8 мин;",
+          "Создание чернового макета номера на листе А3 в группах — 22 мин;",
+          "Обмен макетами между группами, советы друг другу — 7 мин;",
+          "Рефлексия «Что учла наша группа в макете» — 3 мин."
+        ],
+        materials:"Листы А3, карандаши, линейки, фломастеры."},
+       {name:"Как придумать название и логотип газеты",
+        desc:"Мозговой штурм названий и голосование за лучший вариант, разработка логотипа.",
+        goal:"Провести мозговой штурм, выбрать название газеты голосованием и разработать логотип, отражающий идею издания.",
+        plan:[
+          "Мозговой штурм: варианты названия газеты на доску — 10 мин;",
+          "Голосование за лучшее название, обсуждение — 5 мин;",
+          "Разработка логотипа в группах: наброски и выбор варианта — 20 мин;",
+          "Презентация логотипов, выбор итогового — 7 мин;",
+          "Рефлексия «О чём говорит наш логотип» — 3 мин."
+        ],
+        materials:"Доска, листы, карандаши, образцы логотипов детских изданий."},
+       {name:"Подбор фотографий и иллюстраций, подписи к ним",
+        desc:"Распределение материалов по рубрикам: «Новости класса», «Интервью», «Наше творчество», «Поздравления».",
+        goal:"Научить подбирать фотографии и иллюстрации к материалам и писать точные подписи; распределить материалы по рубрикам номера.",
+        plan:[
+          "Разбор примеров: чем хорошая подпись к фото отличается от слабой — 8 мин;",
+          "Подбор фото и иллюстраций к материалам номера — 12 мин;",
+          "Написание подписей к выбранным снимкам — 12 мин;",
+          "Распределение материалов по рубрикам будущего номера — 10 мин;",
+          "Рефлексия «Рубрика, которую я хочу вести» — 3 мин."
+        ],
+        materials:"Фотографии и иллюстрации, клей, маркеры, список рубрик."},
+       {name:"Ролевая игра «Редакционное совещание»: планируем номер",
+        desc:"Редакционное совещание с планом номера.",
+        goal:"Спланировать номер газеты в ходе ролевой игры «Редакционное совещание»: договориться о рубриках, материалах и сроках.",
+        plan:[
+          "Распределение ролей редакции: главный редактор, ведущие рубрик — 5 мин;",
+          "Совещание: обсуждаем, что попадёт в номер, по рубрикам — 18 мин;",
+          "Назначение ответственных и дедлайнов по каждому материалу — 10 мин;",
+          "Запись плана номера в «блокнот редакции» — 7 мин;",
+          "Рефлексия «Моя задача в номере» — 5 мин."
+        ],
+        materials:"План номера (блокнот редакции), доска, карточки задач."},
+       {name:"Работа над первым номером газеты",
+        desc:"Сборка первого выпуска классной газеты.",
+        goal:"Собрать первый выпуск классной газеты в командах по распределённым ролям; выдержать дедлайн и правила редакции.",
+        plan:[
+          "Сверка с планом номера: что готово, что нужно дописать — 5 мин;",
+          "Доработка текстов и заголовков — 15 мин;",
+          "Вёрстка и оформление полосы: тексты, фото, рубрики — 15 мин;",
+          "Проверка корректором, исправления — 7 мин;",
+          "Итоги дня редакции: первый номер собран — 3 мин."
+        ],
+        materials:"Черновики текстов, лист А3, фломастеры, клей, чек-лист."},
+       {name:"Работа над вторым номером газеты",
+        desc:"Сборка второго выпуска классной газеты.",
+        goal:"Собрать второй выпуск газеты, учтя замечания и опыт первого номера; улучшить вёрстку и качество текстов.",
+        plan:[
+          "Разбор замечаний к первому номеру: что исправим — 8 мин;",
+          "Подготовка новых материалов и рубрик — 15 мин;",
+          "Вёрстка второго номера с учётом опыта — 12 мин;",
+          "Финальная проверка и исправления — 7 мин;",
+          "Рефлексия «Что стало лучше, чем в первом номере» — 3 мин."
+        ],
+        materials:"Первый номер (для сравнения), лист А3, фломастеры, клей."},
+       {name:"Презентация номера: защита перед классом",
+        desc:"Презентация выпуска и обратная связь по критериям.",
+        goal:"Презентовать выпуск газеты перед классом и получить обратную связь по критериям; научиться видеть сильные стороны и зоны роста.",
+        plan:[
+          "Подготовка выступлений: кто и что представляет в номере — 10 мин;",
+          "Презентация выпуска классу — 15 мин;",
+          "Обратная связь по критериям: заголовки, дизайн, тексты — 12 мин;",
+          "Обсуждение: что возьмём в следующий номер — 5 мин;",
+          "Рефлексия «Мой вклад в номер» — 3 мин."
+        ],
+        materials:"Готовый номер, критерии на доске, листы обратной связи."}
+     ]},
+    {title:"Заключение. Мы — журналисты!", hours:3,
+     ideas:"Портфолио каждого ученика (2–3 лучших текста); защита одного материала с рассказом о том, как он создавался; выставка номеров газеты; награждение по номинациям; рефлексия.",
+     topics:[
+       {name:"Подготовка к итоговому занятию: отбираем лучшие материалы",
+        desc:"Формируем портфолио каждого ученика: 2–3 лучших текста.",
+        goal:"Отобрать в личное портфолио 2–3 лучших текста и подготовить короткий рассказ о том, как создавался лучший материал.",
+        plan:[
+          "Обзор материалов года: что написали все вместе — 8 мин;",
+          "Отбор 2–3 лучших текстов в личное портфолио — 15 мин;",
+          "Подготовка рассказа о лучшем материале: план выступления — 12 мин;",
+          "Репетиция выступления в парах — 7 мин;",
+          "Рефлексия «Что я выбрал и почему» — 3 мин."
+        ],
+        materials:"Портфолио учеников, папки или файлы, план выступления."},
+       {name:"Итоговая творческая защита «Мой лучший материал»",
+        desc:"Защита одного материала с рассказом о том, как он создавался.",
+        goal:"Провести защиту своего лучшего материала: рассказать, как он создавался, что было трудным и чему научился за год.",
+        plan:[
+          "Договорённость о порядке выступлений — 5 мин;",
+          "Защиты «Мой лучший материал»: рассказы участников — 25 мин;",
+          "Вопросы слушателей и ответы авторов — 8 мин;",
+          "Короткие отзывы слушателей о работах — 5 мин;",
+          "Рефлексия «Чему я научился за год» — 2 мин."
+        ],
+        materials:"Портфолио, выставка работ, таймер для регламента."},
+       {name:"Выставка газет, награждение, рефлексия «Чему я научился»",
+        desc:"Выставка номеров газеты для родителей и параллельного класса; награждение по номинациям («Лучший репортёр», «Лучший вопрос», «Лучший дизайн»); рефлексия и планы на следующий год.",
+        goal:"Организовать выставку газет и награждение по номинациям; провести рефлексию «Чему я научился» и наметить планы на следующий год.",
+        plan:[
+          "Оформление выставки обоих номеров газеты — 12 мин;",
+          "Экскурсия по выставке для гостей (родителей, параллельного класса) — 10 мин;",
+          "Награждение по номинациям: «Лучший репортёр», «Лучший вопрос», «Лучший дизайн» — 10 мин;",
+          "Рефлексия «Чему я научился» — 10 мин;",
+          "Планы на следующий год и прощание с редакцией — 3 мин."
+        ],
+        materials:"Оба номера газеты, грамоты по номинациям, доска рефлексии."}
+     ]}
+  ];
+
+  const FLAT = [];
+  SECTIONS.forEach((s, si) => s.topics.forEach((t, ti) => FLAT.push({si, ti, ...t})));
+
+  const TOPIC_INDEX = {};
+  FLAT.forEach((f, g) => { TOPIC_INDEX[f.si + '-' + f.ti] = g; });
+
+  // ==================== ХРАНИЛИЩЕ ОТМЕТОК ====================
+  const STORE_KEY = 'yk_korrespondent_progress';
+  let doneTopics = {};
+  try { doneTopics = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ doneTopics = {}; }
+
+  function saveProgress(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(doneTopics)); } catch(e){}
+  }
+  function isDone(si, ti){ return !!doneTopics[si + '-' + ti]; }
+  function countDoneInSection(si){
+    return SECTIONS[si].topics.filter((t, ti) => isDone(si, ti)).length;
+  }
+  function isSectionDone(si){ return countDoneInSection(si) === SECTIONS[si].topics.length; }
+  function countDoneTotal(){ return Object.keys(doneTopics).length; }
+
+  function toggleTopicDone(g){
+    const f = FLAT[g];
+    const key = f.si + '-' + f.ti;
+    if (doneTopics[key]) delete doneTopics[key]; else doneTopics[key] = true;
+    saveProgress();
+    refreshAllViews();
+    renderTopicPage(g);
+  }
+
+  function toggleSectionDone(){
+    const si = currentSection;
+    const allDone = isSectionDone(si);
+    SECTIONS[si].topics.forEach((t, ti) => {
+      const key = si + '-' + ti;
+      if (allDone) delete doneTopics[key]; else doneTopics[key] = true;
+    });
+    saveProgress();
+    refreshAllViews();
+    renderSectionPage(si);
+  }
+
+  function resetProgress(){
+    if (!confirm('Сбросить все отметки о прохождении?')) return;
+    doneTopics = {};
+    saveProgress();
+    refreshAllViews();
+    if (document.getElementById('view-section').classList.contains('show')) renderSectionPage(currentSection);
+    if (document.getElementById('view-topic').classList.contains('show')) renderTopicPage(currentTopic);
+  }
+
+  // ==================== РЕНДЕР ГЛАВНОЙ ====================
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function renderContentGrid(){
+    document.getElementById('contentGrid').innerHTML = SECTIONS.map((s, i) => {
+      const dn = countDoneInSection(i), total = s.topics.length;
+      const pct = Math.round(dn / total * 100);
+      const secDone = isSectionDone(i);
+      return `
+      <div class="c-card ${secDone ? 'done-card' : ''}" onclick="openSection(${i})">
+        <span class="tag">Раздел ${i+1} · ${s.hours} ${hw(s.hours)}</span>
+        <span class="done-badge">✓ пройден</span>
+        <h4>${esc(s.title)}</h4>
+        <div class="ideas"><strong>Ключевые идеи:</strong> ${esc(s.ideas)}</div>
+        <div class="tt">Темы внутри раздела</div>
+        <ul>${s.topics.map((t, ti) => `<li class="${isDone(i,ti) ? 'done-li' : ''}">${esc(t.name)}</li>`).join('')}</ul>
+        <div class="foot">
+          <div class="prog-mini">
+            <div class="mini-label">${dn} из ${total} тем пройдено</div>
+            <div class="mini-bar"><div class="fill" style="width:${pct}%"></div></div>
+          </div>
+          <button class="tgo" onclick="event.stopPropagation(); openSection(${i})">Все темы раздела →</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    const totalDone = countDoneTotal();
+    document.getElementById('totalFill').style.width = (totalDone / 34 * 100) + '%';
+    document.getElementById('totalLabel').textContent = 'Пройдено ' + totalDone + ' из 34 тем';
+  }
+
+  function renderPlanTable(){
+    let rows = `<tr><th>№</th><th>Название разделов и тем</th><th>Часы</th><th>Готово</th><th>Переход</th></tr>`;
+    SECTIONS.forEach((s, i) => {
+      const secDone = isSectionDone(i);
+      rows += `<tr class="section-row ${secDone ? 'section-done' : ''}" onclick="openSection(${i})">
+        <td>Раздел ${i+1}</td><td>${esc(s.title)} ${secDone ? '<span class="sec-ok">✓</span>' : ''}</td>
+        <td class="c">${s.hours}</td>
+        <td class="c">${countDoneInSection(i)}/${s.topics.length}</td>
+        <td class="c"><button class="tgo mini" onclick="event.stopPropagation(); openSection(${i})">Все темы →</button></td></tr>`;
+      s.topics.forEach((t, ti) => {
+        const dn = isDone(i, ti);
+        const g = TOPIC_INDEX[i + '-' + ti];
+        rows += `<tr class="${dn ? 'topic-done' : ''}">
+          <td class="t-num">Тема ${ti+1}</td><td>${esc(t.name)}</td><td class="c">1</td>
+          <td class="c">${dn ? '<span class="ok">✓</span>' : '—'}</td>
+          <td class="c"><button class="tgo mini" onclick="openTopic(${g})">Открыть занятие →</button></td></tr>`;
+      });
+    });
+    rows += `<tr class="total-row"><td>Итого:</td><td></td><td class="c">34</td><td class="c">${countDoneTotal()}/34</td><td></td></tr>`;
+    document.getElementById('planTable').innerHTML = rows;
+  }
+
+  function refreshAllViews(){
+    renderContentGrid();
+    renderPlanTable();
+    if (document.getElementById('view-section').classList.contains('show')) renderSectionPage(currentSection);
+  }
+
+  // ==================== НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ ====================
+  let currentSection = 0, currentTopic = 0;
+
+  function showView(id){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('show'));
+    document.getElementById(id).classList.add('show');
+    window.scrollTo({top:0});
+  }
+
+  function showHome(){
+    document.getElementById('crumb').textContent = '';
+    showView('view-home');
+    refreshAllViews();
+    highlight();
+  }
+
+  function gotoAnchor(id){
+    showHome();
+    setTimeout(() => document.getElementById(id).scrollIntoView({behavior:'smooth'}), 30);
+  }
+
+  function renderSectionPage(si){
+    const s = SECTIONS[si];
+    document.getElementById('crumb').textContent = 'Раздел ' + (si+1) + ' · ' + s.title;
+    document.getElementById('secPill').textContent = 'Раздел ' + (si+1) + ' · ' + s.hours + ' ' + hw(s.hours);
+    document.getElementById('secTitle').innerHTML = esc(s.title) + ' <span class="lime">✱</span>';
+    document.getElementById('secIdeas').textContent = s.ideas;
+    document.getElementById('secMarquee').textContent = (
+      'Раздел ' + (si+1) + ' ✦ ' + s.title.toUpperCase() + ' ✦ ' + s.hours + ' ' + hw(s.hours) + ' ✦ юный корреспондент ✦ ').repeat(2);
+    document.getElementById('secFoot').textContent = 'Раздел ' + (si+1) + ' · ' + s.title + ' · ' + s.hours + ' ' + hw(s.hours);
+
+    const dn = countDoneInSection(si), total = s.topics.length;
+    const pct = Math.round(dn / total * 100);
+    document.getElementById('secProgLabel').textContent = 'Пройдено ' + dn + ' из ' + total + ' тем';
+    document.getElementById('secProgFill').style.width = pct + '%';
+    const markAll = document.getElementById('secMarkAll');
+    if (isSectionDone(si)){ markAll.classList.add('done-tgo'); markAll.textContent = 'Раздел пройден ✓ (снять отметки)'; }
+    else { markAll.classList.remove('done-tgo'); markAll.textContent = 'Отметить раздел пройденным'; }
+
+    document.getElementById('secTopics').innerHTML = s.topics.map((t, ti) => {
+      const g = TOPIC_INDEX[si + '-' + ti];
+      const dnT = isDone(si, ti);
+      return `<div class="row-card ${dnT ? 'topic-done-card' : ''}" onclick="openTopic(${g})">
+        <span class="time">${dnT ? '✓' : '1 ч'}</span>
+        <div><b>${ti+1}. ${esc(t.name)}</b><span class="desc">${esc(t.desc)} <em>Цель: ${esc(t.goal)}</em></span></div>
+        <div class="go">
+          <button class="tgo mini ${dnT ? 'done-tgo' : ''}" onclick="event.stopPropagation(); toggleTopicDone(${g})">${dnT ? 'Пройдено ✓' : 'Пройдено'}</button>
+          <button class="tgo" onclick="event.stopPropagation(); openTopic(${g})">Открыть занятие →</button>
+        </div></div>`;
+    }).join('');
+  }
+
+  function openSection(si){
+    currentSection = si;
+    renderSectionPage(si);
+    showView('view-section');
+  }
+
+  function renderTopicPage(g){
+    const f = FLAT[g];
+    document.getElementById('crumb').textContent = 'Раздел ' + (f.si+1) + ' · Тема ' + (f.ti+1);
+    document.getElementById('topicPill').textContent = 'Раздел ' + (f.si+1) + ' · Тема ' + (f.ti+1) + ' из ' + SECTIONS[f.si].topics.length + ' · 1 академический час (45 мин)';
+    document.getElementById('topicTitle').innerHTML = esc(f.name) + ' <span class="lime">✱</span>';
+    document.getElementById('topicDesc').textContent = f.desc;
+    document.getElementById('topicGoal').textContent = f.goal;
+    document.getElementById('topicPlan').innerHTML = f.plan.map(p => `<li>${esc(p)}</li>`).join('');
+    document.getElementById('topicMaterials').textContent = f.materials;
+
+    const dn = isDone(f.si, f.ti);
+    const tag = document.getElementById('topicDoneTag');
+    tag.style.display = dn ? 'inline-block' : 'none';
+    document.getElementById('topicDoneText').textContent = dn ? 'Пройдено ✓ (нажмите, чтобы снять отметку)' : 'Отметить как пройденную';
+
+    const prev = document.getElementById('btnPrev'), next = document.getElementById('btnNext');
+    prev.style.visibility = g > 0 ? 'visible' : 'hidden';
+    next.style.visibility = g < FLAT.length - 1 ? 'visible' : 'hidden';
+  }
+
+  function openTopic(g){
+    currentTopic = g;
+    renderTopicPage(g);
+    showView('view-topic');
+  }
+
+  document.getElementById('btnPrev').addEventListener('click', () => { if (currentTopic > 0) openTopic(currentTopic - 1); });
+  document.getElementById('btnNext').addEventListener('click', () => { if (currentTopic < FLAT.length - 1) openTopic(currentTopic + 1); });
+
+  document.querySelectorAll('#nav a').forEach(a => {
+    a.addEventListener('click', () => gotoAnchor(a.dataset.anchor));
+  });
+
+  // ==================== ПОДСВЕТКА МЕНЮ ====================
+  const navLinks = document.querySelectorAll('#nav a');
+  function highlight(){
+    if (!document.getElementById('view-home').classList.contains('show')) return;
+    const secs = [...document.querySelectorAll('#view-home section[id]')];
+    let current = secs[0] ? secs[0].id : 'about';
+    secs.forEach(s => { if (s.getBoundingClientRect().top <= 120) current = s.id; });
+    navLinks.forEach(a => a.classList.toggle('active', a.dataset.anchor === current));
+  }
+  window.addEventListener('scroll', highlight);
+
+  // ==================== БИЛЕТЫ ====================
+  const tickets = document.querySelectorAll('.ticket');
+  const progress = document.getElementById('checkProgress');
+  const progressLabel = document.getElementById('checkLabel');
+  function updateProgress(){
+    const dn = [...tickets].filter(t => t.classList.contains('done')).length;
+    progress.style.width = (dn / tickets.length * 100) + '%';
+    progressLabel.textContent = 'Готово ' + dn + ' из ' + tickets.length;
+  }
+  tickets.forEach(t => {
+    const btn = t.querySelector('.tbtn');
+    btn.addEventListener('click', function(){
+      t.classList.toggle('done');
+      if (t.classList.contains('done')){ btn.classList.add('tdone'); btn.innerHTML = 'Готово <span>✓</span>'; }
+      else { btn.classList.remove('tdone'); btn.innerHTML = 'Отметить <span>→</span>'; }
+      updateProgress();
+    });
+  });
+
+  // ==================== КВИЗ ====================
+  const quizResult = document.getElementById('quizResult');
+  document.getElementById('checkQuiz').addEventListener('click', function(){
+    const questions = document.querySelectorAll('.q');
+    let score = 0;
+    questions.forEach(q => {
+      const answer = q.dataset.answer;
+      q.querySelectorAll('label').forEach(l => {
+        const input = l.querySelector('input');
+        l.classList.remove('correct','wrong');
+        if (input.value === answer) l.classList.add('correct');
+        else if (input.checked) l.classList.add('wrong');
+        if (input.checked && input.value === answer) score++;
+      });
+    });
+    quizResult.style.display = 'block';
+    if (score === questions.length){
+      quizResult.className = 'good';
+      quizResult.textContent = '✦ Отлично! ' + score + ' из ' + questions.length + ' — вы настоящий корреспондент!';
+    } else if (score >= 3){
+      quizResult.className = 'mid';
+      quizResult.textContent = 'Неплохо: ' + score + ' из ' + questions.length + '. Загляните в разделы, где были ошибки.';
+    } else {
+      quizResult.className = 'bad';
+      quizResult.textContent = 'Пока ' + score + ' из ' + questions.length + '. Перечитайте разделы 1–5 и попробуйте снова!';
+    }
+    quizResult.scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+  document.getElementById('resetQuiz').addEventListener('click', function(){
+    document.querySelectorAll('.q input').forEach(i => { i.checked = false; });
+    document.querySelectorAll('.q label').forEach(l => l.classList.remove('correct','wrong'));
+    quizResult.style.display = 'none';
+  });
+
+  // ==================== СТАРТ ====================
+  refreshAllViews();
+</script>
+
+</body>
+</html>
